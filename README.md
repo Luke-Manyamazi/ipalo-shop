@@ -1,38 +1,83 @@
-# ipalo™ — it's more than a gift
+# ipalo™ — E-commerce Platform
 
-> *ipalo* — a Zambian name meaning *"a gift"*
+> A full-stack lifestyle commerce platform for browsing products, managing a persistent cart, processing payments, and coordinating delivery.
 
-Premium lifestyle clothing & accessories for the whole family. Shop our curated collection, delivered across South Africa.
+## Overview
 
-## 🛍️ Features
+ipalo is a production-oriented e-commerce application built around a real retail workflow. Customers can browse products, select variants, manage a persistent shopping cart, complete checkout, and receive order notifications. Administrators have a protected workspace for managing products, inventory, pricing, and orders.
 
-- **Product Catalogue** — Browse by category with size/color variant selection
-- **Shopping Cart** — Persistent cart with Zustand (survives page refresh)
-- **PayFast Payments** — South Africa's leading payment gateway (sandbox + production)
-- **Live Delivery Quotes** — The Courier Guy integration with province-based fallback pricing
-- **Admin Panel** — Manage products, stock, pricing, and orders
-- **Email Notifications** — Order confirmation via Resend
-- **Newsletter** — Subscriber management
-- **SEO Optimised** — Open Graph, metadata, sitemap-ready
+## Features
 
-## 🧰 Tech Stack
+- Product catalogue with categories and product variants
+- Persistent shopping cart
+- PayFast payment integration
+- Delivery quotes through The Courier Guy with fallback pricing
+- Protected admin panel for products, stock, pricing, and orders
+- Order confirmation emails through Resend
+- Newsletter subscription management
+- SEO and Open Graph metadata
+- Supabase Storage for product images
+- Google OAuth and JWT-based authentication
 
-| Layer | Technology |
+## Tech Stack
+
+| Layer | Technologies |
 |---|---|
-| Framework | Next.js 16 (App Router, Turbopack) |
+| Framework | Next.js 16, App Router, Turbopack |
+| Language | TypeScript |
 | Styling | Tailwind CSS v4 |
-| Database | Supabase PostgreSQL |
-| ORM | Prisma 7 with `@prisma/adapter-pg` |
-| Auth | NextAuth.js v5 (JWT + Google OAuth) |
-| State | Zustand (cart) |
+| Database | PostgreSQL via Supabase |
+| ORM | Prisma 7 with PostgreSQL adapter |
+| Authentication | NextAuth.js v5, JWT, Google OAuth |
+| State | Zustand |
 | Payments | PayFast |
-| Shipping | The Courier Guy |
-| Images | Supabase Storage |
-| Hosting | Vercel (cpt1 region) |
+| Delivery | The Courier Guy |
+| Email | Resend |
+| Storage | Supabase Storage |
+| Hosting | Vercel |
 
-## 🚀 Getting Started
+## Architecture
 
-### 1. Clone & install
+```text
+Customer / Admin
+       │
+       ▼
+Next.js App Router
+       │
+       ├── Storefront
+       ├── Authentication
+       ├── Admin workspace
+       └── API routes
+              │
+       ┌──────┼─────────┐
+       ▼      ▼         ▼
+   PostgreSQL PayFast  Courier Guy
+       │
+       ▼
+ Supabase Storage
+```
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── (store)/        # Public storefront
+│   ├── admin/          # Protected administration
+│   ├── auth/           # Authentication pages
+│   └── api/             # Checkout, payment and delivery endpoints
+├── components/          # UI and feature components
+├── lib/
+│   ├── db.ts            # Prisma database client
+│   ├── payfast.ts       # Payment integration and verification
+│   └── courier.ts       # Delivery integration and fallback pricing
+└── store/
+    └── cart.ts          # Zustand cart state
+```
+
+## Getting Started
+
+### Installation
 
 ```bash
 git clone https://github.com/Luke-Manyamazi/ipalo-shop.git
@@ -40,93 +85,42 @@ cd ipalo-shop
 npm install
 ```
 
-### 2. Environment variables
-
-Copy `.env.example` to `.env.local` and fill in the values:
+Create `.env.local` from `.env.example` and configure the services required by the application. Keep all credentials in environment variables and out of source control.
 
 ```bash
-cp .env.example .env.local
-```
-
-Required variables:
-```
-DATABASE_URL=
-NEXTAUTH_SECRET=
-NEXTAUTH_URL=
-NEXT_PUBLIC_APP_URL=
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-PAYFAST_MERCHANT_ID=
-PAYFAST_MERCHANT_KEY=
-```
-
-### 3. Database setup
-
-```bash
-# Run migrations
 npm run db:migrate
-
-# Seed with sample data
 npm run db:seed
-```
-
-### 4. Run the dev server
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) — the store is live.
+## Available Scripts
 
-Admin panel: [http://localhost:3000/admin](http://localhost:3000/admin)
-
----
-
-## 📁 Project Structure
-
-```
-src/
-├── app/
-│   ├── (store)/        # Public store pages (Header + Footer)
-│   ├── admin/          # Admin panel (protected)
-│   ├── auth/           # Login / register pages
-│   └── api/            # API routes (checkout, payments, delivery)
-├── components/
-│   ├── home/           # Hero, FeaturedProducts, BrandStory, etc.
-│   ├── layout/         # Header, Footer
-│   ├── cart/           # CartDrawer
-│   └── products/       # ProductCard, ProductInfo
-├── lib/
-│   ├── db.ts           # Prisma client (Pg adapter)
-│   ├── payfast.ts      # PayFast form generation & ITN verification
-│   └── courier.ts      # Courier Guy API + fallback pricing
-└── store/
-    └── cart.ts         # Zustand cart store
-```
-
-## 🔐 Admin Access
-
-Default admin account (change after first login):
-- Email: `lukemanyamazi1@gmail.com`
-- Role: `SUPER_ADMIN`
-
-## 📦 Available Scripts
-
-| Script | Description |
+| Script | Purpose |
 |---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Production build |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
 | `npm run db:migrate` | Run Prisma migrations |
-| `npm run db:seed` | Seed database with sample data |
+| `npm run db:seed` | Seed development data |
 | `npm run db:studio` | Open Prisma Studio |
 
-## 🌍 Deployment
+## Engineering Highlights
 
-Deployed on **Vercel** in the Cape Town region (`cpt1`).
+- Full-stack Next.js application
+- Relational commerce data model managed with Prisma
+- Payment and delivery service integrations
+- Protected administrative operations
+- Persistent client-side cart state
+- External API integrations for payments, delivery, email, and storage
+- Production deployment architecture using Vercel and Supabase
 
-Live site: [https://ipalo-shop.vercel.app](https://ipalo-shop.vercel.app)
+## Security
 
----
+Keep application secrets in environment variables or the hosting provider's secret manager. Never commit real credentials, authentication secrets, payment credentials, database passwords, or service-role keys.
 
-Built with ❤️ for Ipalo
+## Deployment
+
+The application is designed for Vercel deployment with Supabase-backed PostgreSQL and storage.
+
+## Author
+
+Luke Manyamazi
