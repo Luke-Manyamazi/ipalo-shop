@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -6,7 +7,6 @@ import {
   User,
   MapPin,
   ChevronRight,
-  LogOut,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -80,13 +80,7 @@ export default async function AccountPage() {
 
         {/* Sign out */}
         <div className="pt-6 border-t border-neutral-100">
-          <a
-            href="/api/auth/signout"
-            className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-[#0a0a0a] transition-colors"
-          >
-            <LogOut className="h-4 w-4" />
-            Sign out
-          </a>
+          <SignOutButton className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-[#0a0a0a] transition-colors" />
         </div>
       </section>
     </div>

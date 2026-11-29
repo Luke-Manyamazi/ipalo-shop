@@ -18,13 +18,17 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ci-service-key
       NEXT_PUBLIC_PAYFAST_SANDBOX: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx prisma generate
+        id: gen
       - run: npm run lint
+        if: ${{ !cancelled() && steps.gen.outcome == 'success' }}
       - run: npx tsc --noEmit
+        if: ${{ !cancelled() && steps.gen.outcome == 'success' }}
       - run: npx next build
+        if: ${{ !cancelled() && steps.gen.outcome == 'success' }}
