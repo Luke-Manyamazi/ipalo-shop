@@ -46,7 +46,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const slug = slugify(name);
+    // Make the slug unique (e.g. "classic-tee", "classic-tee-2")
+    const base = slugify(name);
+    let slug = base;
+    for (let n = 2; await db.product.findUnique({ where: { slug }, select: { id: true } }); n++) {
+      slug = `${base}-${n}`;
+    }
 
     const product = await db.product.create({
       data: {

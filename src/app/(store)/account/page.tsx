@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Package,
   User,
-  MapPin,
   ChevronRight,
 } from "lucide-react";
 
@@ -22,13 +21,7 @@ const navItems = [
     href: "/account/profile",
     icon: User,
     label: "Profile",
-    description: "Update your name, email, and password",
-  },
-  {
-    href: "/account/addresses",
-    icon: MapPin,
-    label: "Addresses",
-    description: "Manage your saved delivery addresses",
+    description: "Update your name, phone number and password",
   },
 ];
 
