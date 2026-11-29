@@ -4,17 +4,115 @@ import { useState } from "react";
 import Link from "next/link";
 import { Search, Package, Mail } from "lucide-react";
 
+interface TrackedOrder {
+  orderNumber: string;
+  status: string;
+  paymentStatus: string;
+  createdAt: string;
+  courierService: string | null;
+  courierRef: string | null;
+  estimatedDelivery: string | null;
+  total: number;
+  shippingCity: string;
+  shippingProvince: string;
+  items: { name: string; quantity: number; size: string | null; color: string | null }[];
+}
+
+const STEPS = ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
+const STEP_LABELS: Record<string, string> = {
+  PENDING: "Awaiting payment",
+  CONFIRMED: "Order confirmed",
+  PROCESSING: "Being packed",
+  SHIPPED: "On its way",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
+};
+
+function OrderResult({ order }: { order: TrackedOrder }) {
+  const current = STEPS.indexOf(order.status as (typeof STEPS)[number]);
+  return (
+    <div className="mt-6 border-t border-[#f0f0f0] pt-6 space-y-5">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="font-mono text-sm font-medium">{order.orderNumber}</p>
+          <p className="text-xs text-neutral-400 mt-0.5">
+            Placed {new Date(order.createdAt).toLocaleDateString("en-ZA")} · R{order.total.toFixed(2)}
+          </p>
+        </div>
+        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[#c9a96e]/10 text-[#8a6d3b]">
+          {STEP_LABELS[order.status] ?? order.status}
+        </span>
+      </div>
+
+      {current >= 0 && (
+        <ol className="grid grid-cols-4 gap-2">
+          {STEPS.map((step, i) => (
+            <li key={step} className="text-center">
+              <div className={`h-1.5 rounded-full ${i <= current ? "bg-[#c9a96e]" : "bg-[#f0f0f0]"}`} />
+              <p className={`text-[10px] mt-1.5 ${i <= current ? "text-[#0a0a0a]" : "text-neutral-400"}`}>
+                {STEP_LABELS[step]}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {order.courierRef && (
+        <p className="text-sm">
+          Tracking number: <span className="font-mono font-medium">{order.courierRef}</span>{" "}
+          <a
+            href="https://www.thecourierguy.co.za/track"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#c9a96e] hover:underline"
+          >
+            Track with The Courier Guy
+          </a>
+        </p>
+      )}
+
+      <ul className="text-sm text-neutral-600 space-y-1">
+        {order.items.map((item, i) => (
+          <li key={i}>
+            {item.quantity} × {item.name}
+            {(item.size || item.color) && (
+              <span className="text-neutral-400"> ({[item.size, item.color].filter(Boolean).join(" / ")})</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-neutral-400">
+        Delivering to {order.shippingCity}, {order.shippingProvince}
+        {order.courierService ? ` via ${order.courierService}` : ""}
+      </p>
+    </div>
+  );
+}
+
 export default function TrackOrderPage() {
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "not-found">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "not-found" | "error" | "found">("idle");
+  const [order, setOrder] = useState<TrackedOrder | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
-    // Simulate lookup — connect to API later
-    await new Promise((r) => setTimeout(r, 1000));
-    setStatus("not-found");
+    setOrder(null);
+    try {
+      const res = await fetch("/api/orders/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderNumber, email }),
+      });
+      if (res.status === 404) return setStatus("not-found");
+      if (!res.ok) return setStatus("error");
+      setOrder(await res.json());
+      setStatus("found");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -55,7 +153,7 @@ export default function TrackOrderPage() {
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 required
-                placeholder="IPL-XXXXXXXX"
+                placeholder="IPL-XXXXXXXX-XXXX"
                 className="w-full px-4 py-3 rounded-xl border border-[#e5e5e5] bg-white text-sm text-[#0a0a0a] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#c9a96e]/30 focus:border-[#c9a96e] transition-colors font-mono"
               />
               <p className="text-xs text-neutral-400 mt-2">
@@ -80,6 +178,12 @@ export default function TrackOrderPage() {
                 className="w-full px-4 py-3 rounded-xl border border-[#e5e5e5] bg-white text-sm text-[#0a0a0a] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#c9a96e]/30 focus:border-[#c9a96e] transition-colors"
               />
             </div>
+
+            {status === "error" && (
+              <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+                Something went wrong looking up your order. Please try again.
+              </div>
+            )}
 
             {status === "not-found" && (
               <div className="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
@@ -106,6 +210,8 @@ export default function TrackOrderPage() {
               )}
             </button>
           </form>
+
+          {status === "found" && order && <OrderResult order={order} />}
         </div>
 
         {/* Signed-in shortcut */}

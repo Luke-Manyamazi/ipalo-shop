@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 interface ShopPageProps {
   searchParams: Promise<{
     category?: string;
+    tag?: string;
     sort?: string;
     min?: string;
     max?: string;
@@ -30,6 +31,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const [{ products: rawProducts, total }, allCategories] = await Promise.all([
     getProducts({
       categorySlug: params.category,
+      tag: params.tag,
       sort: params.sort,
       minPrice: params.min ? parseFloat(params.min) : undefined,
       maxPrice: params.max ? parseFloat(params.max) : undefined,

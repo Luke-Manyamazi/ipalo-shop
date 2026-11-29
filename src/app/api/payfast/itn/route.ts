@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { confirmPayFastITN, verifyPayFastITN } from "@/lib/payfast";
+import { sendNewOrderAlert, sendOrderConfirmation } from "@/lib/email";
 
 const PAYFAST_MERCHANT_ID = process.env.PAYFAST_MERCHANT_ID;
 
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
 
     const order = await db.order.findUnique({
       where: { id: orderId },
-      include: { items: true },
+      include: { items: true, user: { select: { email: true } } },
     });
     if (!order) {
       return new NextResponse("Unknown order", { status: 400 });
@@ -113,7 +114,17 @@ export async function POST(req: NextRequest) {
         }
       });
 
-      // TODO: Send confirmation email
+      // Send emails once per order (PayFast can resend ITNs)
+      const claimed = await db.order.updateMany({
+        where: { id: orderId, confirmationEmailSentAt: null },
+        data: { confirmationEmailSentAt: new Date() },
+      });
+      if (claimed.count === 1) {
+        await Promise.allSettled([
+          sendOrderConfirmation(order.user.email, order),
+          sendNewOrderAlert({ ...order, customerEmail: order.user.email }),
+        ]);
+      }
     } else if (paymentStatus === "FAILED" || paymentStatus === "CANCELLED") {
       if (order.paymentStatus !== "PAID") {
         await db.order.update({

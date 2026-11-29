@@ -86,13 +86,13 @@ export function Footer() {
             <h4 className="text-xs font-semibold tracking-[0.15em] uppercase mb-4">Shop</h4>
             <ul className="space-y-2.5">
               {[
-                { href: "/shop/new", label: "New Arrivals" },
-                { href: "/shop/kids", label: "Kids & Baby" },
-                { href: "/shop/women", label: "Women" },
-                { href: "/shop/men", label: "Men" },
-                { href: "/shop/accessories", label: "Accessories" },
-                { href: "/shop/gifts", label: "Gift Sets" },
-                { href: "/shop/sale", label: "Sale" },
+                { href: "/shop?sort=newest", label: "New Arrivals" },
+                { href: "/shop?category=kids-baby", label: "Kids & Baby" },
+                { href: "/shop?category=women", label: "Women" },
+                { href: "/shop?category=men", label: "Men" },
+                { href: "/shop?category=accessories", label: "Accessories" },
+                { href: "/shop?category=gift-sets", label: "Gift Sets" },
+                { href: "/shop?tag=sale", label: "Sale" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link

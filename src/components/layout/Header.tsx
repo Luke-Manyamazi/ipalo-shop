@@ -12,7 +12,7 @@ const SHOP_CATEGORIES = [
   { href: "/shop?category=women",       label: "Women" },
   { href: "/shop?category=men",         label: "Men" },
   { href: "/shop?category=accessories", label: "Accessories" },
-  { href: "/shop?category=gifts",       label: "Gift Sets" },
+  { href: "/shop?category=gift-sets",       label: "Gift Sets" },
   { href: "/shop?sort=newest",          label: "New Arrivals" },
   { href: "/shop?tag=sale",             label: "Sale" },
 ];

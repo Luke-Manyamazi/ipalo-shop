@@ -27,6 +27,34 @@ export default function CheckoutPage() {
   const [selectedDelivery, setSelectedDelivery] = useState<DeliveryQuote | null>(null);
   const [fetchingQuotes, setFetchingQuotes] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<{ code: string; percent: number } | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [applyingPromo, setApplyingPromo] = useState(false);
+
+  const handleApplyPromo = async () => {
+    if (!promoInput.trim()) return;
+    setApplyingPromo(true);
+    setPromoError(null);
+    try {
+      const res = await fetch("/api/promo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: promoInput, subtotal: total }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPromo(null);
+        setPromoError(data.error || "That code isn't valid");
+      } else {
+        setPromo({ code: data.code, percent: data.percent });
+      }
+    } catch {
+      setPromoError("Couldn't check that code. Please try again.");
+    } finally {
+      setApplyingPromo(false);
+    }
+  };
 
   const [form, setForm] = useState({
     firstName: "",
@@ -54,6 +82,7 @@ export default function CheckoutPage() {
           toPostalCode: form.postalCode,
           province: form.province,
           weight: items.reduce((sum) => sum + 0.5, 0),
+          subtotal: total,
         }),
       });
       const data = await res.json();
@@ -81,6 +110,7 @@ export default function CheckoutPage() {
           items,
           address: form,
           delivery: selectedDelivery,
+          promoCode: promo?.code,
         }),
       });
       const data = await res.json();
@@ -111,7 +141,8 @@ export default function CheckoutPage() {
     }
   };
 
-  const orderTotal = total + (selectedDelivery?.price || 0);
+  const discount = promo ? Math.round(total * promo.percent) / 100 : 0;
+  const orderTotal = total - discount + (selectedDelivery?.price || 0);
 
   const provinceOptions = SA_PROVINCES.map((p) => ({ value: p, label: p }));
 
@@ -347,11 +378,49 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
+              {!promo && (
+                <div className="mb-4">
+                  <div className="flex gap-2">
+                    <input
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      placeholder="Promo code"
+                      aria-label="Promo code"
+                      className="flex-1 h-10 px-3 text-sm border border-[#e5e5e5] rounded-md bg-white uppercase focus:outline-none focus:ring-2 focus:ring-black"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyPromo}
+                      disabled={applyingPromo || !promoInput.trim()}
+                      className="h-10 px-4 text-sm font-medium border border-black rounded-md hover:bg-black hover:text-white transition-colors disabled:opacity-40"
+                    >
+                      {applyingPromo ? "…" : "Apply"}
+                    </button>
+                  </div>
+                  {promoError && <p className="text-xs text-red-600 mt-1.5">{promoError}</p>}
+                </div>
+              )}
+
               <div className="border-t border-[#e5e5e5] pt-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-neutral-600">Subtotal</span>
                   <span>{formatPrice(total)}</span>
                 </div>
+                {promo && (
+                  <div className="flex justify-between text-sm text-green-700">
+                    <span>
+                      Discount ({promo.code}, {promo.percent}% off){" "}
+                      <button
+                        type="button"
+                        onClick={() => setPromo(null)}
+                        className="text-xs text-neutral-400 underline ml-1"
+                      >
+                        remove
+                      </button>
+                    </span>
+                    <span>−{formatPrice(discount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm">
                   <span className="text-neutral-600">Delivery</span>
                   <span>

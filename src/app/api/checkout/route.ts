@@ -4,6 +4,7 @@ import { PAYFAST_URL, generatePayFastForm } from "@/lib/payfast";
 import { generateOrderNumber } from "@/lib/utils";
 import { auth } from "@/lib/auth";
 import { getCourierQuote } from "@/lib/courier";
+import { applyFreeDelivery, applyPromoCode } from "@/lib/pricing";
 
 const MAX_LINES = 50;
 const MAX_QTY_PER_LINE = 20;
@@ -21,7 +22,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
-    const { items, address, delivery } = await req.json();
+    const { items, address, delivery, promoCode } = await req.json();
 
     if (!Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     if (!address?.email || !address?.firstName || !address?.lastName) {
       return NextResponse.json({ error: "Missing address details" }, { status: 400 });
     }
+    address.email = String(address.email).trim().toLowerCase();
 
     // Only trust IDs and quantities from the client — never prices.
     const requested: CheckoutItemInput[] = items.map((i: CheckoutItemInput) => ({
@@ -83,15 +85,22 @@ export async function POST(req: NextRequest) {
 
     const subtotal = round2(lines.reduce((sum, l) => sum + l.price * l.quantity, 0));
 
+    const promo = applyPromoCode(promoCode, subtotal);
+    if (promoCode && !promo) {
+      return NextResponse.json({ error: "That promo code isn't valid" }, { status: 400 });
+    }
+    const discount = promo?.discount ?? 0;
+
     // Re-quote delivery on the server and match the service the customer picked.
     // Weight mirrors the checkout page's estimate (0.5kg per cart line).
-    const quotes = await getCourierQuote({
-      fromSuburb: "Sandton",
-      fromPostalCode: "2196",
+    const rawQuotes = await getCourierQuote({
+      fromSuburb: process.env.DISPATCH_SUBURB || "Sandton",
+      fromPostalCode: process.env.DISPATCH_POSTAL_CODE || "2196",
       toSuburb: address.suburb || "Unknown",
       toPostalCode: address.postalCode || "0000",
       weight: lines.length * 0.5,
     });
+    const quotes = applyFreeDelivery(rawQuotes, subtotal);
     const chosen = quotes.find((q) => q.serviceCode === delivery?.serviceCode);
     if (!chosen) {
       return NextResponse.json(
@@ -100,7 +109,7 @@ export async function POST(req: NextRequest) {
       );
     }
     const deliveryFee = round2(chosen.price);
-    const total = round2(subtotal + deliveryFee);
+    const total = round2(subtotal - discount + deliveryFee);
 
     const orderNumber = generateOrderNumber();
 
@@ -114,7 +123,7 @@ export async function POST(req: NextRequest) {
         where: { email: address.email },
         include: { accounts: { select: { id: true }, take: 1 } },
       });
-      if (existing && (existing.password || existing.accounts.length > 0)) {
+      if (existing && (existing.password || existing.emailVerified || existing.accounts.length > 0)) {
         return NextResponse.json(
           { error: "An account exists for this email — please sign in to check out" },
           { status: 409 }
@@ -137,6 +146,8 @@ export async function POST(req: NextRequest) {
         orderNumber,
         userId,
         subtotal,
+        discount,
+        discountCode: promo?.code ?? null,
         deliveryFee,
         total,
         shippingFirstName: address.firstName,
