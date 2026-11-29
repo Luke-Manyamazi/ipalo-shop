@@ -12,8 +12,16 @@ const adapter = new PrismaPg({
 });
 const db = new PrismaClient({ adapter });
 
+function requireAdminPassword(): string {
+  const pw = process.env.ADMIN_PASSWORD;
+  if (!pw || pw.length < 12) {
+    throw new Error("Set ADMIN_PASSWORD (min 12 chars) in your environment before running this script.");
+  }
+  return pw;
+}
+
 async function main() {
-  const hashedPassword = await bcrypt.hash("Ipalo@Admin2024!", 12);
+  const hashedPassword = await bcrypt.hash(requireAdminPassword(), 12);
 
   const user = await db.user.upsert({
     where: { email: "lukemanyamazi1@gmail.com" },

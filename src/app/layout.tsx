@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
-const inter = Inter({
-  subsets: ["latin"],
+// Self-hosted (OFL) so builds don't depend on reaching Google Fonts.
+const inter = localFont({
+  src: "./fonts/Inter-Variable.woff2",
   variable: "--font-sans",
   display: "swap",
+  weight: "100 900",
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
+const playfair = localFont({
+  src: [
+    { path: "./fonts/PlayfairDisplay-Variable.woff2", style: "normal", weight: "400 900" },
+    { path: "./fonts/PlayfairDisplay-Italic-Variable.woff2", style: "italic", weight: "400 900" },
+  ],
   variable: "--font-playfair",
   display: "swap",
-  style: ["normal", "italic"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {

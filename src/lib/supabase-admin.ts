@@ -2,8 +2,12 @@
  * Server-side Supabase admin client.
  * Uses the service-role key to bypass RLS and works via HTTPS from Vercel.
  * This is used for all server-side database reads/writes instead of Prisma,
- * because the Supabase direct PostgreSQL endpoint (port 5432/6543) is IPv6-only
- * and unreachable from Vercel's serverless environment.
+ * because the Supabase direct PostgreSQL endpoint is IPv6-only and unreachable
+ * from Vercel's serverless environment (Prisma must use the IPv4 pooler URL).
+ *
+ * NOTE: the tables are created by Prisma migrations, so columns are camelCase
+ * ("comparePrice", "categoryId"). Selects alias them to the snake_case keys
+ * used by the Db* types below — always filter/order on the real column names.
  */
 import { createClient } from "@supabase/supabase-js";
 
@@ -81,20 +85,21 @@ export function toProductCard(p: DbProduct) {
 // ─── QUERY FUNCTIONS ─────────────────────────────────────────────────────────
 
 const PRODUCT_SELECT = `
-  id, name, slug, price, compare_price, images, featured, active, category_id, created_at,
+  id, name, slug, price, compare_price:comparePrice, images, tags, featured, active, category_id:categoryId, created_at:createdAt,
   category:categories(id, name, slug, description, image),
   variants:product_variants(id, size, color, stock, price)
 ` as const;
 
 export async function getProducts(opts: {
   categorySlug?: string;
+  tag?: string;
   sort?: string;
   minPrice?: number;
   maxPrice?: number;
   page?: number;
   limit?: number;
 }) {
-  const { categorySlug, sort, minPrice, maxPrice, page = 1, limit = 12 } = opts;
+  const { categorySlug, tag, sort, minPrice, maxPrice, page = 1, limit = 12 } = opts;
 
   let query = supabase
     .from("products")
@@ -108,10 +113,11 @@ export async function getProducts(opts: {
       .select("id")
       .eq("slug", categorySlug)
       .single();
-    if (cat) query = query.eq("category_id", cat.id);
+    if (cat) query = query.eq("categoryId", cat.id);
     else return { products: [], total: 0 };
   }
 
+  if (tag) query = query.contains("tags", [tag]);
   if (minPrice != null) query = query.gte("price", minPrice);
   if (maxPrice != null) query = query.lte("price", maxPrice);
 
@@ -119,7 +125,7 @@ export async function getProducts(opts: {
   switch (sort) {
     case "price-asc":  query = query.order("price", { ascending: true });  break;
     case "price-desc": query = query.order("price", { ascending: false }); break;
-    case "newest":     query = query.order("created_at", { ascending: false }); break;
+    case "newest":     query = query.order("createdAt", { ascending: false }); break;
     default:           query = query.order("featured", { ascending: false }); break;
   }
 
@@ -140,7 +146,7 @@ export async function getFeaturedProducts(limit = 4) {
     .select(PRODUCT_SELECT)
     .eq("active", true)
     .eq("featured", true)
-    .order("created_at", { ascending: false })
+    .order("createdAt", { ascending: false })
     .limit(limit);
 
   if (error) {
@@ -154,7 +160,7 @@ export async function getProductBySlug(slug: string) {
   const { data, error } = await supabase
     .from("products")
     .select(`
-      id, name, slug, description, price, compare_price, sku, weight, images, tags, featured, active, category_id,
+      id, name, slug, description, price, compare_price:comparePrice, sku, weight, images, tags, featured, active, category_id:categoryId,
       category:categories(id, name, slug),
       variants:product_variants(id, size, color, stock, price)
     `)
@@ -186,7 +192,7 @@ export async function getCategoryProductCount(categoryId: string) {
   const { count } = await supabase
     .from("products")
     .select("id", { count: "exact", head: true })
-    .eq("category_id", categoryId)
+    .eq("categoryId", categoryId)
     .eq("active", true);
   return count ?? 0;
 }

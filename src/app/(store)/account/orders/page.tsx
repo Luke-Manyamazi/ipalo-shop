@@ -2,6 +2,18 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Package, ArrowLeft, ShoppingBag } from "lucide-react";
+import { db } from "@/lib/db";
+import { formatPrice } from "@/lib/utils";
+
+const STATUS_LABELS: Record<string, string> = {
+  PENDING: "Awaiting payment",
+  CONFIRMED: "Confirmed",
+  PROCESSING: "Being packed",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +24,20 @@ export default async function AccountOrdersPage() {
     redirect("/auth/login?from=/account/orders");
   }
 
-  // Orders will be fetched from DB here in a future update
-  const orders: never[] = [];
+  const orders = await db.order
+    .findMany({
+      where: {
+        OR: [{ userId: session.user.id }, ...(session.user.email ? [{ user: { email: session.user.email } }] : [])],
+        // Hide abandoned checkouts that were never paid
+        NOT: { status: "PENDING", paymentStatus: { in: ["UNPAID", "FAILED"] } },
+      },
+      orderBy: { createdAt: "desc" },
+      include: { items: { select: { name: true, quantity: true, size: true, color: true } } },
+    })
+    .catch((error) => {
+      console.error("Account orders error:", error);
+      return [];
+    });
 
   return (
     <div className="bg-white min-h-[70vh]">
@@ -60,15 +84,35 @@ export default async function AccountOrdersPage() {
             </Link>
           </div>
         ) : (
-          /* Orders list — will be rendered once DB is connected */
           <div className="space-y-4">
-            {orders.map((order: never) => (
-              <div
-                key={(order as { id: string }).id}
-                className="border border-[#e5e5e5] rounded-2xl p-5"
-              >
-                {/* Order row placeholder */}
-                <p className="text-sm text-neutral-500">Order details</p>
+            {orders.map((order) => (
+              <div key={order.id} className="border border-[#e5e5e5] rounded-2xl p-5">
+                <div className="flex items-start justify-between gap-4 mb-3">
+                  <div>
+                    <p className="font-mono text-sm font-medium">{order.orderNumber}</p>
+                    <p className="text-xs text-neutral-400 mt-0.5">
+                      {new Date(order.createdAt).toLocaleDateString("en-ZA")} · {formatPrice(Number(order.total))}
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[#c9a96e]/10 text-[#8a6d3b] flex-shrink-0">
+                    {STATUS_LABELS[order.status] ?? order.status}
+                  </span>
+                </div>
+                <ul className="text-sm text-neutral-600 space-y-0.5">
+                  {order.items.map((item, i) => (
+                    <li key={i}>
+                      {item.quantity} × {item.name}
+                      {(item.size || item.color) && (
+                        <span className="text-neutral-400"> ({[item.size, item.color].filter(Boolean).join(" / ")})</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {order.courierRef && (
+                  <p className="text-xs text-neutral-500 mt-3">
+                    Tracking: <span className="font-mono">{order.courierRef}</span>
+                  </p>
+                )}
               </div>
             ))}
           </div>

@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Placeholder values so the build can run without real secrets.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ipalo
+      AUTH_SECRET: ci-only-not-a-real-secret
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: ci-service-key
+      NEXT_PUBLIC_PAYFAST_SANDBOX: "true"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+        id: gen
+      - run: npm run lint
+        if: ${{ !cancelled() && steps.gen.outcome == 'success' }}
+      - run: npx tsc --noEmit
+        if: ${{ !cancelled() && steps.gen.outcome == 'success' }}
+      - run: npx next build
+        if: ${{ !cancelled() && steps.gen.outcome == 'success' }}

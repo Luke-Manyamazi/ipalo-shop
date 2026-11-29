@@ -9,6 +9,30 @@ export const PAYFAST_URL = IS_SANDBOX
   ? "https://sandbox.payfast.co.za/eng/process"
   : "https://www.payfast.co.za/eng/process";
 
+const PAYFAST_VALIDATE_URL = IS_SANDBOX
+  ? "https://sandbox.payfast.co.za/eng/query/validate"
+  : "https://www.payfast.co.za/eng/query/validate";
+
+/**
+ * Server-to-server confirmation that PayFast really sent this ITN.
+ * PayFast replies with the plain text "VALID" for genuine notifications.
+ */
+export async function confirmPayFastITN(pfParamString: string): Promise<boolean> {
+  try {
+    const res = await fetch(PAYFAST_VALIDATE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: pfParamString,
+      cache: "no-store",
+    });
+    const text = (await res.text()).trim();
+    return res.ok && text === "VALID";
+  } catch (error) {
+    console.error("PayFast validate request failed:", error);
+    return false;
+  }
+}
+
 export interface PayFastPaymentData {
   orderId: string;
   orderNumber: string;
@@ -71,5 +95,7 @@ export function verifyPayFastITN(
     .update(pfParamStringForHash)
     .digest("hex");
 
-  return pfData["signature"] === signature;
+  const received = pfData["signature"] ?? "";
+  if (received.length !== signature.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(received), Buffer.from(signature));
 }

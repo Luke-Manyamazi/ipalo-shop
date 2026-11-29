@@ -10,7 +10,6 @@ import {
   Users,
   Settings,
   Tag,
-  TrendingUp,
   LogOut,
   ChevronRight,
 } from "lucide-react";
@@ -27,7 +26,6 @@ const NAV_ITEMS = [
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/categories", label: "Categories", icon: Tag },
-  { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

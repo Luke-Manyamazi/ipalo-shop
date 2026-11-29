@@ -14,11 +14,41 @@ const loginSchema = z.object({
   password: z.string().min(6),
 });
 
+async function findOrCreateOAuthUser(email: string, name?: string | null, image?: string | null) {
+  const normalised = email.toLowerCase();
+  const { data: existing } = await supabase
+    .from("users")
+    .select("id, role")
+    .eq("email", normalised)
+    .maybeSingle();
+  if (existing) return existing as { id: string; role: string };
+
+  const now = new Date().toISOString();
+  const { data: created, error } = await supabase
+    .from("users")
+    .insert({
+      id: crypto.randomUUID(),
+      email: normalised,
+      name: name ?? null,
+      image: image ?? null,
+      emailVerified: now,
+      role: "CUSTOMER",
+      createdAt: now,
+      updatedAt: now,
+    })
+    .select("id, role")
+    .single();
+  if (error) {
+    console.error("OAuth user create failed:", error.message);
+    return null;
+  }
+  return created as { id: string; role: string };
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: {
     signIn: "/auth/login",
-    signOut: "/auth/logout",
     error: "/auth/error",
   },
   providers: [
@@ -58,8 +88,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
+    async jwt({ token, user, account }) {
+      if (user && account?.provider === "google" && user.email) {
+        // No DB adapter: map the Google login onto our own users table so
+        // orders, roles and account pages work for Google customers too.
+        const dbUser = await findOrCreateOAuthUser(user.email, user.name, user.image);
+        if (!dbUser) throw new Error("Could not link Google account");
+        token.id = dbUser.id;
+        token.role = dbUser.role;
+      } else if (user) {
         token.role = (user as { role?: string }).role;
         token.id = user.id;
       }

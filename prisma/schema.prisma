@@ -209,9 +209,13 @@ model Order {
   courierRef        String?
   estimatedDelivery DateTime?
 
-  subtotal    Decimal @db.Decimal(10, 2)
-  deliveryFee Decimal @db.Decimal(10, 2)
-  total       Decimal @db.Decimal(10, 2)
+  subtotal     Decimal @db.Decimal(10, 2)
+  discount     Decimal @default(0) @db.Decimal(10, 2)
+  discountCode String?
+  deliveryFee  Decimal @db.Decimal(10, 2)
+  total        Decimal @db.Decimal(10, 2)
+
+  confirmationEmailSentAt DateTime?
 
   notes String? @db.Text
 

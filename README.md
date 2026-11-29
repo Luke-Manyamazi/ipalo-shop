@@ -99,7 +99,9 @@ npm run dev
 |---|---|
 | `npm run dev` | Start the development server |
 | `npm run build` | Create a production build |
-| `npm run db:migrate` | Run Prisma migrations |
+| `npm run db:migrate` | Create/apply migrations in development |
+| `npm run db:deploy` | Apply pending migrations to production |
+| `npm run typecheck` | Type-check the project |
 | `npm run db:seed` | Seed development data |
 | `npm run db:studio` | Open Prisma Studio |
 
@@ -119,7 +121,21 @@ Keep application secrets in environment variables or the hosting provider's secr
 
 ## Deployment
 
-The application is designed for Vercel deployment with Supabase-backed PostgreSQL and storage.
+The app deploys to Vercel with Supabase for Postgres and storage. CI (`.github/workflows/ci.yml`) runs lint, type-check and a production build on every push and pull request.
+
+### Go-live checklist
+
+1. **Environment variables** — set everything in `.env.example` in Vercel (Production). Key points:
+   - `DATABASE_URL` must be the Supabase **transaction pooler** URL (`*.pooler.supabase.com:6543`, add `?pgbouncer=true`). The direct `db.<ref>.supabase.co` host is IPv6-only and fails on Vercel.
+   - `DIRECT_URL` = session pooler or direct URL, used only by `prisma migrate deploy`.
+   - `NEXT_PUBLIC_APP_URL` = the production domain — PayFast's return and notify URLs are built from it.
+   - `AUTH_SECRET` — generate with `npx auth secret`.
+2. **Database** — run `npm run db:deploy` against production to apply pending migrations.
+3. **Admin account** — `ADMIN_PASSWORD=... npx tsx prisma/create-admin.ts`, then sign in at `/auth/login`.
+4. **Email** — verify your sending domain in Resend and set `RESEND_API_KEY`, `EMAIL_FROM` and `SHOP_EMAIL`.
+5. **PayFast** — do a full purchase with `NEXT_PUBLIC_PAYFAST_SANDBOX=true`, confirm the order turns *Confirmed / Paid* in `/admin/orders`, stock drops and the emails arrive. Then switch to live merchant credentials and `NEXT_PUBLIC_PAYFAST_SANDBOX=false`.
+6. **Google sign-in** — add `https://<your-domain>/api/auth/callback/google` as an authorised redirect URI.
+7. **Check** `/admin/settings` — every item should show a green tick.
 
 ## Author
 
