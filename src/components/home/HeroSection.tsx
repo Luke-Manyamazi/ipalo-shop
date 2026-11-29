@@ -36,8 +36,9 @@ export function HeroSection() {
             {/* Body */}
             <p className="text-neutral-600 text-base lg:text-[1.0625rem] leading-[1.75] mb-10 max-w-[380px]">
               ipalo — a Zambian name meaning{" "}
-              <span className="font-semibold text-black">&quot;a gift&quot;</span>. Born from love,
-              designed for life. Premium clothing &amp; lifestyle pieces for every beautiful moment.
+              <span className="font-semibold text-black">&quot;a gift&quot;</span>, and the name of our
+              long-awaited daughter. Premium clothing &amp; lifestyle pieces for every beautiful
+              moment — shipped worldwide.
             </p>
 
             {/* CTAs */}
