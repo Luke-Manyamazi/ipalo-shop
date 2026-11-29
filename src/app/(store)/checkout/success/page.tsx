@@ -26,9 +26,9 @@ function SuccessContent() {
           <Image
             src="/logo-full.png"
             alt="ipalo"
-            width={120}
-            height={42}
-            className="h-10 w-auto object-contain"
+            width={200}
+            height={100}
+            className="h-16 w-auto object-contain"
           />
         </div>
 

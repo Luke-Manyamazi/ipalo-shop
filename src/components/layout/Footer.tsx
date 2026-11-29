@@ -44,9 +44,9 @@ export function Footer() {
             <Image
               src="/logo-ipalo-2.png"
               alt="ipalo"
-              width={150}
-              height={50}
-              className="h-16 w-auto object-contain invert mb-4"
+              width={240}
+              height={120}
+              className="h-20 w-auto object-contain invert mb-4"
             />
             <p className="text-white/50 text-xs leading-relaxed mb-6">
               it&apos;s more than a gift. Born in Zambia, raised in love — ipalo is a lifestyle

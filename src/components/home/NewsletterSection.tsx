@@ -45,9 +45,9 @@ export function NewsletterSection() {
               <Image
                 src="/logo-full.png"
                 alt="ipalo"
-                width={90}
-                height={32}
-                className="invert opacity-90"
+                width={160}
+                height={80}
+                className="h-12 w-auto object-contain invert opacity-90"
               />
             </div>
           </div>

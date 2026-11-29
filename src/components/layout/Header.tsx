@@ -46,7 +46,7 @@ export function Header() {
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-[68px]">
+          <div className="flex items-center justify-between h-20 lg:h-24">
 
             {/* Mobile toggle */}
             <button
@@ -62,9 +62,9 @@ export function Header() {
               <Image
                 src="/logo-ipalo-2.png"
                 alt="ipalo — it's more than a gift"
-                width={160}
-                height={54}
-                className="h-16 w-auto object-contain"
+                width={320}
+                height={160}
+                className="h-16 lg:h-20 w-auto object-contain"
                 priority
               />
             </Link>

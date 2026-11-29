@@ -50,9 +50,9 @@ function LoginForm() {
             <Image
               src="/logo-ipalo-2.png"
               alt="ipalo"
-              width={160}
-              height={54}
-              className="h-12 w-auto object-contain"
+              width={200}
+              height={100}
+              className="h-16 w-auto object-contain"
               priority
             />
           </Link>

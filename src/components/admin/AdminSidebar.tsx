@@ -45,9 +45,9 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
           <Image
             src="/logo-full.png"
             alt="ipalo"
-            width={90}
-            height={32}
-            className="h-7 w-auto object-contain invert"
+            width={160}
+            height={80}
+            className="h-12 w-auto object-contain invert"
           />
         </Link>
         <p className="text-[10px] text-white/40 tracking-widest uppercase mt-2 pl-0.5">

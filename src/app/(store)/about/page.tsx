@@ -52,6 +52,21 @@ export default function AboutPage() {
           </p>
 
           <p className="text-base sm:text-lg font-light leading-relaxed text-neutral-600">
+            But before it was a brand, ipalo was a name. Ipalo is our
+            fourth-born — our daughter. After three boys, God finally blessed
+            us with a baby girl, and there was only one word for her:{" "}
+            <em
+              className="italic text-[#0a0a0a]"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              a gift
+            </em>
+            . Everything we make carries that same feeling — the joy of
+            receiving something you prayed for, and the love that goes into
+            giving it.
+          </p>
+
+          <p className="text-base sm:text-lg font-light leading-relaxed text-neutral-600">
             The brand started from a simple belief: that the things we give and
             wear should mean something. Too much of what we buy is forgotten.
             Worn once, washed too many times, and quietly replaced. We wanted to
