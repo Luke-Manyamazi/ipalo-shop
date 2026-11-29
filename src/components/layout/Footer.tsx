@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ExternalLink, Globe, Mail, MapPin, Phone } from "lucide-react";
+import { SHOP_LINKS } from "@/lib/nav";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -49,8 +50,9 @@ export function Footer() {
               className="h-20 w-auto object-contain invert mb-4"
             />
             <p className="text-white/50 text-xs leading-relaxed mb-6">
-              it&apos;s more than a gift. Born in Zambia, raised in love — ipalo is a lifestyle
-              brand celebrating the gift of life.
+              it&apos;s more than a gift. ipalo is a Zambian name meaning &ldquo;a gift&rdquo; —
+              the name of our long-awaited daughter, and a lifestyle brand celebrating the gift
+              of life.
             </p>
             <div className="flex gap-3">
               <a
@@ -85,15 +87,7 @@ export function Footer() {
           <div>
             <h4 className="text-xs font-semibold tracking-[0.15em] uppercase mb-4">Shop</h4>
             <ul className="space-y-2.5">
-              {[
-                { href: "/shop/new", label: "New Arrivals" },
-                { href: "/shop/kids", label: "Kids & Baby" },
-                { href: "/shop/women", label: "Women" },
-                { href: "/shop/men", label: "Men" },
-                { href: "/shop/accessories", label: "Accessories" },
-                { href: "/shop/gifts", label: "Gift Sets" },
-                { href: "/shop/sale", label: "Sale" },
-              ].map((link) => (
+              {SHOP_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -146,7 +140,7 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2 text-white/60 text-sm">
                 <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                <span>South Africa</span>
+                <span>South Africa · Shipping worldwide</span>
               </li>
             </ul>
           </div>

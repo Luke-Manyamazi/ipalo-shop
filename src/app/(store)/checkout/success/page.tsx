@@ -69,7 +69,7 @@ function SuccessContent() {
             {
               icon: "🚚",
               title: "Courier pickup",
-              description: "The Courier Guy will collect and deliver to your door.",
+              description: "Your parcel will be collected by our courier and delivered to your door.",
             },
           ].map((step) => (
             <div key={step.title} className="flex items-start gap-3">

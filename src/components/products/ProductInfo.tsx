@@ -277,9 +277,9 @@ export function ProductInfo({ product }: ProductInfoProps) {
         <div className="flex items-start gap-3 text-sm">
           <Truck className="h-4 w-4 mt-0.5 flex-shrink-0 text-neutral-500" />
           <div>
-            <p className="font-medium">Delivery across South Africa</p>
+            <p className="font-medium">Worldwide delivery</p>
             <p className="text-neutral-500 text-xs mt-0.5">
-              3–7 business days via The Courier Guy. Free on orders over R800.
+              Shipping is calculated at checkout from your address. Free delivery in South Africa on orders over R800.
             </p>
           </div>
         </div>

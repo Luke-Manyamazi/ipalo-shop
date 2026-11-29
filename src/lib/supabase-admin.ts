@@ -93,8 +93,10 @@ export async function getProducts(opts: {
   maxPrice?: number;
   page?: number;
   limit?: number;
+  /** Only products with a compare-at (crossed-out) price. */
+  onSale?: boolean;
 }) {
-  const { categorySlug, sort, minPrice, maxPrice, page = 1, limit = 12 } = opts;
+  const { categorySlug, sort, minPrice, maxPrice, page = 1, limit = 12, onSale } = opts;
 
   let query = supabase
     .from("products")
@@ -112,6 +114,7 @@ export async function getProducts(opts: {
     else return { products: [], total: 0 };
   }
 
+  if (onSale) query = query.not("comparePrice", "is", null);
   if (minPrice != null) query = query.gte("price", minPrice);
   if (maxPrice != null) query = query.lte("price", maxPrice);
 

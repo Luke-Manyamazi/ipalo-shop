@@ -17,7 +17,7 @@ interface Product {
   comparePrice?: number | { toNumber: () => number } | null;
   images: string[];
   featured: boolean;
-  category: { name: string };
+  category: string | { name: string };
   variants: Variant[];
 }
 
@@ -62,7 +62,7 @@ export function ShopGrid({ products }: ShopGridProps) {
               : undefined
           }
           images={product.images.length > 0 ? product.images : ["/logo-tee.png"]}
-          category={product.category.name}
+          category={typeof product.category === "string" ? product.category : product.category.name}
           featured={product.featured}
           variants={product.variants}
         />

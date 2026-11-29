@@ -3,8 +3,8 @@ import { Truck, ShieldCheck, RefreshCcw, Headphones } from "lucide-react";
 const BADGES = [
   {
     icon: Truck,
-    title: "Nationwide Delivery",
-    description: "All 9 SA provinces via The Courier Guy",
+    title: "Worldwide Delivery",
+    description: "Shipped from South Africa to your door — rates based on your address",
   },
   {
     icon: ShieldCheck,

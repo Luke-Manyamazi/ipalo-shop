@@ -3,23 +3,30 @@ import { db } from "@/lib/db";
 import { PAYFAST_URL, generatePayFastForm } from "@/lib/payfast";
 import { generateOrderNumber } from "@/lib/utils";
 import { auth } from "@/lib/auth";
+import { quoteCheckout, CheckoutError } from "@/lib/shipping";
+import { countryName } from "@/lib/countries";
 
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
-    const { items, address, delivery } = await req.json();
+    const { items, address, serviceCode } = await req.json();
 
     if (!items || items.length === 0) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
     }
+    if (!address?.country) {
+      return NextResponse.json({ error: "Please choose a country" }, { status: 400 });
+    }
 
-    const subtotal = items.reduce(
-      (sum: number, item: { price: number; quantity: number }) =>
-        sum + item.price * item.quantity,
-      0
-    );
-    const deliveryFee = delivery?.price || 0;
-    const total = subtotal + deliveryFee;
+    // Prices, weight and delivery fee are recalculated here — the browser only
+    // tells us what's in the cart, where it's going, and which service was picked.
+    const { lines, subtotal, quotes } = await quoteCheckout(items, address);
+    const delivery = quotes.find((q) => q.serviceCode === serviceCode);
+    if (!delivery) {
+      return NextResponse.json({ error: "Please choose a delivery option" }, { status: 400 });
+    }
+    const deliveryFee = delivery.price;
+    const total = Math.round((subtotal + deliveryFee) * 100) / 100;
 
     const orderNumber = generateOrderNumber();
 
@@ -55,26 +62,19 @@ export async function POST(req: NextRequest) {
         shippingCity: address.city,
         shippingProvince: address.province,
         shippingPostalCode: address.postalCode,
-        courierService: delivery?.service,
+        shippingCountry: countryName(address.country),
+        courierService: delivery.service,
+        estimatedDelivery: new Date(Date.now() + delivery.maxDays * 24 * 60 * 60 * 1000),
         items: {
-          create: items.map((item: {
-            productId: string;
-            variantId?: string;
-            name: string;
-            image: string;
-            price: number;
-            quantity: number;
-            size?: string;
-            color?: string;
-          }) => ({
-            productId: item.productId,
-            variantId: item.variantId || null,
-            name: item.name,
-            image: item.image,
-            price: item.price,
-            quantity: item.quantity,
-            size: item.size,
-            color: item.color,
+          create: lines.map((line) => ({
+            productId: line.productId,
+            variantId: line.variantId,
+            name: line.name,
+            image: line.image,
+            price: line.price,
+            quantity: line.quantity,
+            size: line.size,
+            color: line.color,
           })),
         },
       },
@@ -102,6 +102,9 @@ export async function POST(req: NextRequest) {
       formData,
     });
   } catch (error) {
+    if (error instanceof CheckoutError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     console.error("Checkout error:", error);
     return NextResponse.json({ error: "Checkout failed" }, { status: 500 });
   }

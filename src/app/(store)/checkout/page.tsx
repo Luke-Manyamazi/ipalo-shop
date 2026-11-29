@@ -8,14 +8,19 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Shield, Truck, ChevronRight } from "lucide-react";
+import { COUNTRY_OPTIONS, HOME_COUNTRY } from "@/lib/countries";
+import toast from "react-hot-toast";
 
 interface DeliveryQuote {
   service: string;
   serviceCode: string;
   price: number;
-  estimatedDays: number;
+  minDays: number;
+  maxDays: number;
   description: string;
 }
+
+const FREE_DELIVERY_THRESHOLD = 800; // display only — the server applies the real rule
 
 export default function CheckoutPage() {
   const { items, subtotal } = useCartStore();
@@ -37,10 +42,34 @@ export default function CheckoutPage() {
     city: "",
     province: "",
     postalCode: "",
+    country: HOME_COUNTRY,
   });
 
-  const updateForm = (field: string, value: string) =>
-    setForm((prev) => ({ ...prev, [field]: value }));
+  const isDomestic = form.country === HOME_COUNTRY;
+
+  // Minimal cart payload — the server looks up prices and weights itself.
+  const cartLines = items.map((i) => ({
+    productId: i.productId,
+    variantId: i.variantId ?? null,
+    quantity: i.quantity,
+  }));
+
+  const ADDRESS_FIELDS = ["country", "province", "city", "suburb", "postalCode"];
+
+  const updateForm = (field: string, value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+      // A new country means the province list/format changes too.
+      ...(field === "country" ? { province: "" } : {}),
+    }));
+    // Changing where it's going invalidates the delivery prices shown.
+    if (ADDRESS_FIELDS.includes(field) && step !== "address") {
+      setStep("address");
+      setDeliveryQuotes([]);
+      setSelectedDelivery(null);
+    }
+  };
 
   const handleGetQuotes = async () => {
     setFetchingQuotes(true);
@@ -49,13 +78,21 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          toSuburb: form.suburb,
-          toPostalCode: form.postalCode,
-          province: form.province,
-          weight: items.reduce((sum) => sum + 0.5, 0),
+          items: cartLines,
+          address: {
+            country: form.country,
+            province: form.province,
+            city: form.city,
+            suburb: form.suburb,
+            postalCode: form.postalCode,
+          },
         }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not calculate delivery");
+        return;
+      }
       setDeliveryQuotes(data.quotes || []);
       if (data.quotes?.length > 0) {
         setSelectedDelivery(data.quotes[0]);
@@ -76,12 +113,16 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items,
+          items: cartLines,
           address: form,
-          delivery: selectedDelivery,
+          serviceCode: selectedDelivery.serviceCode,
         }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Checkout failed");
+        return;
+      }
       if (data.payfastUrl && data.formData) {
         // Submit PayFast form
         const form_el = document.createElement("form");
@@ -107,6 +148,10 @@ export default function CheckoutPage() {
   const orderTotal = total + (selectedDelivery?.price || 0);
 
   const provinceOptions = SA_PROVINCES.map((p) => ({ value: p, label: p }));
+  const addressComplete = Boolean(
+    form.firstName && form.lastName && form.email && form.phone && form.street &&
+    form.city && form.postalCode && form.country && (!isDomestic || (form.province && form.suburb))
+  );
 
   return (
     <div className="min-h-screen bg-[#f8f5f0]">
@@ -154,7 +199,7 @@ export default function CheckoutPage() {
                   type="tel"
                   value={form.phone}
                   onChange={(e) => updateForm("phone", e.target.value)}
-                  placeholder="+27 82 000 0000"
+                  placeholder={isDomestic ? "+27 82 000 0000" : "Include country code, e.g. +44 7700 900000"}
                   required
                   className="sm:col-span-2"
                 />
@@ -166,11 +211,21 @@ export default function CheckoutPage() {
                   required
                   className="sm:col-span-2"
                 />
+                <div className="sm:col-span-2">
+                  <Select
+                    label="Country"
+                    value={form.country}
+                    onChange={(e) => updateForm("country", e.target.value)}
+                    options={COUNTRY_OPTIONS}
+                    required
+                  />
+                </div>
                 <Input
-                  label="Suburb"
+                  label={isDomestic ? "Suburb" : "Address line 2 (optional)"}
                   value={form.suburb}
                   onChange={(e) => updateForm("suburb", e.target.value)}
-                  required
+                  placeholder={isDomestic ? "" : "Apartment, district, etc."}
+                  required={isDomestic}
                 />
                 <Input
                   label="City"
@@ -178,19 +233,27 @@ export default function CheckoutPage() {
                   onChange={(e) => updateForm("city", e.target.value)}
                   required
                 />
-                <Select
-                  label="Province"
-                  value={form.province}
-                  onChange={(e) => updateForm("province", e.target.value)}
-                  options={provinceOptions}
-                  placeholder="Select province..."
-                  required
-                />
+                {isDomestic ? (
+                  <Select
+                    label="Province"
+                    value={form.province}
+                    onChange={(e) => updateForm("province", e.target.value)}
+                    options={provinceOptions}
+                    placeholder="Select province..."
+                    required
+                  />
+                ) : (
+                  <Input
+                    label="State / Province / Region"
+                    value={form.province}
+                    onChange={(e) => updateForm("province", e.target.value)}
+                  />
+                )}
                 <Input
-                  label="Postal Code"
+                  label={isDomestic ? "Postal Code" : "Postal / ZIP Code"}
                   value={form.postalCode}
                   onChange={(e) => updateForm("postalCode", e.target.value)}
-                  placeholder="0000"
+                  placeholder={isDomestic ? "0000" : ""}
                   required
                 />
               </div>
@@ -200,7 +263,7 @@ export default function CheckoutPage() {
                 size="lg"
                 onClick={handleGetQuotes}
                 loading={fetchingQuotes}
-                disabled={!form.firstName || !form.lastName || !form.email || !form.province || !form.suburb || !form.postalCode}
+                disabled={!addressComplete}
               >
                 Get Delivery Quotes
                 <ChevronRight className="h-4 w-4" />
@@ -230,7 +293,7 @@ export default function CheckoutPage() {
                         <div>
                           <p className="font-medium text-sm">{quote.service}</p>
                           <p className="text-xs text-neutral-500 mt-0.5">
-                            {quote.estimatedDays} business days · {quote.description}
+                            {quote.description}
                           </p>
                         </div>
                         <div className="text-right">
@@ -356,18 +419,18 @@ export default function CheckoutPage() {
               </div>
 
               {/* Free delivery progress */}
-              {total < 800 && (
+              {isDomestic && total < FREE_DELIVERY_THRESHOLD && (
                 <div className="mt-4 p-3 bg-[#f8f5f0] rounded-lg">
                   <div className="flex items-center gap-2 mb-1.5">
                     <Truck className="h-3.5 w-3.5" />
                     <p className="text-xs">
-                      Add {formatPrice(800 - total)} more for free delivery
+                      Add {formatPrice(FREE_DELIVERY_THRESHOLD - total)} more for free delivery in South Africa
                     </p>
                   </div>
                   <div className="h-1.5 bg-white rounded-full overflow-hidden">
                     <div
                       className="h-full bg-black rounded-full transition-all"
-                      style={{ width: `${Math.min((total / 800) * 100, 100)}%` }}
+                      style={{ width: `${Math.min((total / FREE_DELIVERY_THRESHOLD) * 100, 100)}%` }}
                     />
                   </div>
                 </div>

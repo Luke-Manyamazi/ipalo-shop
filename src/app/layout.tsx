@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | ipalo™",
   },
   description:
-    "ipalo — a Zambian name meaning 'a gift'. Premium lifestyle clothing & accessories. Shop our curated collection, delivered across South Africa.",
+    "ipalo — a Zambian name meaning 'a gift'. Premium lifestyle clothing & accessories. Shop our curated collection, shipped from South Africa to the world.",
   keywords: ["ipalo", "clothing", "lifestyle", "South Africa", "baby", "kids", "fashion", "gift"],
   openGraph: {
     type: "website",

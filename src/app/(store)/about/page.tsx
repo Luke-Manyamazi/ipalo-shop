@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 export const metadata: Metadata = {
   title: "Our Story",
   description:
-    "ipalo — a Zambian name meaning 'a gift'. Learn the story behind the brand.",
+    "ipalo — a Zambian name meaning 'a gift', and the name of our long-awaited daughter. Learn the story behind the brand.",
 };
 
 export default function AboutPage() {
@@ -40,7 +40,7 @@ export default function AboutPage() {
             >
               ipalo
             </em>{" "}
-            comes from a Zambian dialect. It means{" "}
+            is a Zambian name. It means{" "}
             <em
               className="italic"
               style={{ fontFamily: "var(--font-display)" }}
@@ -82,9 +82,10 @@ export default function AboutPage() {
           </p>
 
           <p className="text-base sm:text-lg font-light leading-relaxed text-neutral-600">
-            We&apos;re proudly South African. Designed, curated, and delivered
-            across the country — from Cape Town to Limpopo. We&apos;re small
-            enough to care, and committed enough to get it right.
+            We&apos;re proudly South African. Designed and curated here, and
+            delivered from Cape Town to Limpopo — and now to doorsteps around
+            the world. We&apos;re small enough to care, and committed enough to
+            get it right.
           </p>
         </div>
 
@@ -144,12 +145,12 @@ export default function AboutPage() {
                 <span className="text-[#c9a96e] text-lg font-light">03</span>
               </div>
               <h3 className="font-semibold text-[#0a0a0a] mb-3 tracking-tight">
-                South African Crafted
+                Rooted in Africa, shipped worldwide
               </h3>
               <p className="text-sm text-neutral-500 leading-relaxed">
-                Designed and delivered across SA. We&apos;re rooted here — and
-                proud of it. Every order is packed with care and shipped to your
-                door nationwide.
+                Designed in South Africa with Zambian roots — and proud of it.
+                Every order is packed with care and shipped to your door, wherever
+                in the world you are.
               </p>
             </div>
           </div>
@@ -170,7 +171,7 @@ export default function AboutPage() {
           </h2>
           <p className="text-neutral-500 mb-8 text-sm leading-relaxed">
             Browse our full collection — clothing, accessories, and gifts,
-            delivered across South Africa.
+            delivered worldwide.
           </p>
           <Link
             href="/shop"

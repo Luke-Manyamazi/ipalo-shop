@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Shop",
   description:
-    "Browse the full ipalo collection — clothing, accessories & gift sets. Delivered across South Africa.",
+    "Browse the full ipalo collection — clothing, accessories & gift sets. Shipped worldwide.",
 };
 
 interface ShopPageProps {
@@ -20,6 +20,7 @@ interface ShopPageProps {
     min?: string;
     max?: string;
     page?: string;
+    sale?: string;
   }>;
 }
 
@@ -35,6 +36,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       maxPrice: params.max ? parseFloat(params.max) : undefined,
       page,
       limit: 12,
+      onSale: params.sale === "1",
     }),
     getCategories(),
   ]);
@@ -47,7 +49,13 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       {/* Page Header */}
       <div className="mb-8">
         <h1 className="text-3xl lg:text-4xl font-light tracking-tight mb-2">
-          {currentCategory ? currentCategory.name : "All Products"}
+          {currentCategory
+            ? currentCategory.name
+            : params.sale === "1"
+              ? "Sale"
+              : params.sort === "newest"
+                ? "New Arrivals"
+                : "All Products"}
         </h1>
         <p className="text-neutral-500 text-sm">
           {total} {total === 1 ? "product" : "products"} available

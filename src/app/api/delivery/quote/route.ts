@@ -1,30 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCourierQuote, getDeliveryFeeByProvince } from "@/lib/courier";
+import { quoteCheckout, CheckoutError } from "@/lib/shipping";
 
+/**
+ * POST { items: [{ productId, variantId, quantity }], address: { country, province, city, suburb, postalCode } }
+ * Returns delivery options priced for this cart and destination.
+ */
 export async function POST(req: NextRequest) {
   try {
-    const { toSuburb, toPostalCode, province, weight = 0.5 } = await req.json();
+    const { items, address } = await req.json();
+    if (!address?.country) {
+      return NextResponse.json({ quotes: [], error: "Please choose a country" }, { status: 400 });
+    }
 
-    // Free delivery threshold
-    const FREE_DELIVERY_THRESHOLD = 800;
-
-    // Try The Courier Guy API first, fall back to zone pricing
-    const rawQuotes = await getCourierQuote({
-      fromSuburb: "Sandton",       // Your dispatch suburb — update this
-      fromPostalCode: "2196",      // Your dispatch postal code — update this
-      toSuburb: toSuburb || "Unknown",
-      toPostalCode: toPostalCode || "0000",
-      weight,
-    });
-
-    const quotes = rawQuotes.map((q) => ({
-      ...q,
-      price: Math.round(q.price * 100) / 100,
-    }));
-
-    return NextResponse.json({ quotes });
+    const { quotes, subtotal } = await quoteCheckout(items ?? [], address);
+    return NextResponse.json({ quotes, subtotal });
   } catch (error) {
+    if (error instanceof CheckoutError) {
+      return NextResponse.json({ quotes: [], error: error.message }, { status: 400 });
+    }
     console.error("Delivery quote error:", error);
-    return NextResponse.json({ quotes: [], error: "Could not fetch quotes" }, { status: 500 });
+    return NextResponse.json({ quotes: [], error: "Could not calculate delivery" }, { status: 500 });
   }
 }

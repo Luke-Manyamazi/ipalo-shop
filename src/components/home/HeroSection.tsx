@@ -17,7 +17,7 @@ export function HeroSection() {
             <div className="flex items-center gap-3 mb-10">
               <span className="h-px w-10 bg-black/25" />
               <span className="text-[11px] tracking-[0.22em] uppercase text-neutral-500 font-medium">
-                New Collection · 2024/25
+                New Collection
               </span>
             </div>
 
@@ -61,7 +61,7 @@ export function HeroSection() {
             <div className="flex gap-8 sm:gap-12 pt-8 border-t border-black/10">
               {[
                 { n: "500+",  label: "Happy customers" },
-                { n: "9",     label: "SA provinces" },
+                { n: "180+",  label: "Countries we ship to" },
                 { n: "100%",  label: "Quality guaranteed" },
               ].map(({ n, label }) => (
                 <div key={label}>

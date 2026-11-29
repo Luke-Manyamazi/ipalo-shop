@@ -19,7 +19,7 @@ const faqData: FaqSection[] = [
     items: [
       {
         q: "How do I track my order?",
-        a: "Once your order is dispatched, you'll receive an email with a tracking number from The Courier Guy. You can use this number to track your parcel at thecourierguy.co.za. You can also view your order status in your account under Order History.",
+        a: "Once your order is dispatched, you'll receive an email with your tracking number and a link to follow your parcel with the courier. You can also view your order status in your account under Order History.",
       },
       {
         q: "Can I cancel or change my order?",
@@ -49,11 +49,11 @@ const faqData: FaqSection[] = [
     items: [
       {
         q: "How long does delivery take?",
-        a: "Delivery times vary by province — typically 1–3 days for Gauteng and up to 4–7 days for more remote areas. Orders are processed within 1–2 business days before dispatch. See our full Shipping page for zone-specific timelines.",
+        a: "Orders are processed within 1–2 business days. Within South Africa, delivery usually takes 1–7 business days depending on where you are. International orders typically arrive in 5–20 business days depending on the destination. You'll see the estimate for your address at checkout, and our Shipping page lists timelines by region.",
       },
       {
         q: "Do you deliver internationally?",
-        a: "We currently deliver within South Africa only. International shipping is something we're working on — sign up to our newsletter to be the first to know when it becomes available.",
+        a: "Yes! We ship worldwide. Shipping costs are calculated at checkout based on your delivery address and the weight of your order. International orders may be subject to import duties or taxes in your country, which are the responsibility of the recipient.",
       },
     ],
   },

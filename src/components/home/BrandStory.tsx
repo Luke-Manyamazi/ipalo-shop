@@ -66,13 +66,14 @@ export function BrandStory() {
             <div className="space-y-5 text-white/65 leading-relaxed text-[0.9375rem]">
               <p>
                 Ipalo is a Zambian name that carries the most beautiful meaning —{" "}
-                <span className="text-white font-medium">&quot;a gift&quot;</span>. It&apos;s the name we
-                gave our daughter, now 4 years old, and the name that inspired this brand.
+                <span className="text-white font-medium">&quot;a gift&quot;</span>. It&apos;s the name of
+                our fourth-born — after three boys, God blessed us with a baby girl, and no other
+                name would do.
               </p>
               <p>
-                What started as a desire to create branded baby clothing for her grew into something
-                bigger — a lifestyle brand that celebrates every precious moment and every beautiful
-                person in your life.
+                What started as branded baby clothing made for her grew into something bigger — a
+                lifestyle brand that celebrates every precious moment and every beautiful person in
+                your life.
               </p>
               <p>
                 Because some things are{" "}
@@ -85,7 +86,7 @@ export function BrandStory() {
             <div className="mt-10 pt-10 border-t border-white/10 grid grid-cols-3 gap-6">
               {[
                 { stat: "2024", sub: "Founded with love" },
-                { stat: "SA",   sub: "Proudly local brand" },
+                { stat: "SA",   sub: "Rooted here, shipped worldwide" },
                 { stat: "∞",    sub: "Gifts that last" },
               ].map(({ stat, sub }) => (
                 <div key={stat}>

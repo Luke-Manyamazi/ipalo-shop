@@ -1,30 +1,28 @@
 import type { Metadata } from "next";
-import { Truck, Package, Clock, HelpCircle } from "lucide-react";
+import { Truck, Package, Clock, HelpCircle, Globe } from "lucide-react";
+import { INTERNATIONAL_RATES } from "@/lib/shipping";
+import { ZONE_LABELS } from "@/lib/countries";
 
 export const metadata: Metadata = {
   title: "Shipping & Delivery",
   description:
-    "Delivery zones, rates, and timelines for ipalo orders across South Africa.",
+    "Delivery rates and timelines for ipalo orders — across South Africa and worldwide.",
 };
 
+// Generated from the same rates checkout uses, so this page never drifts.
 const zones = [
-  { region: "Gauteng", rate: "R65", days: "1 – 3 business days" },
-  { region: "Western Cape", rate: "R95", days: "2 – 4 business days" },
-  { region: "KwaZulu-Natal", rate: "R85", days: "2 – 4 business days" },
-  { region: "Eastern Cape", rate: "R110", days: "3 – 5 business days" },
-  {
-    region: "Limpopo / Mpumalanga / North West",
-    rate: "R105",
-    days: "3 – 6 business days",
-  },
-  { region: "Free State", rate: "R95", days: "2 – 5 business days" },
-  { region: "Northern Cape", rate: "R130", days: "4 – 7 business days" },
+  { region: ZONE_LABELS.DOMESTIC, rate: "From R65", days: "1 – 7 business days" },
+  ...Object.entries(INTERNATIONAL_RATES).map(([zone, r]) => ({
+    region: ZONE_LABELS[zone as keyof typeof ZONE_LABELS],
+    rate: `From R${r.standard.base}`,
+    days: `${r.express.minDays} – ${r.standard.maxDays} business days`,
+  })),
 ];
 
 const faqs = [
   {
     q: "Which courier do you use?",
-    a: "We ship all orders via The Courier Guy — a reliable, track-and-trace service trusted across South Africa.",
+    a: "Within South Africa we ship with The Courier Guy. International orders go with a trusted tracked international courier. Every parcel is fully tracked from our door to yours.",
   },
   {
     q: "Can I change my delivery address after placing an order?",
@@ -32,7 +30,7 @@ const faqs = [
   },
   {
     q: "Do you ship internationally?",
-    a: "We currently deliver within South Africa only. International shipping is on our roadmap — stay tuned.",
+    a: "Yes — we ship worldwide. Your exact shipping cost is calculated at checkout from your address and order weight. International orders may attract import duties or taxes in your country, payable by the recipient.",
   },
 ];
 
@@ -49,8 +47,8 @@ export default function ShippingPage() {
             Shipping & Delivery
           </h1>
           <p className="mt-4 text-neutral-500 text-base leading-relaxed">
-            We deliver across South Africa. Here&apos;s everything you need to
-            know about getting your order to your door.
+            We deliver across South Africa and around the world. Here&apos;s
+            everything you need to know about getting your order to your door.
           </p>
         </div>
       </section>
@@ -62,7 +60,16 @@ export default function ShippingPage() {
           <p className="text-sm text-[#0a0a0a] font-medium">
             <span className="text-[#c9a96e]">Free delivery</span> on all orders
             over{" "}
-            <span className="text-[#c9a96e]">R800</span> — nationwide.
+            <span className="text-[#c9a96e]">R800</span> within South Africa.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-4 bg-[#f8f5f0] rounded-2xl px-6 py-5">
+          <Globe className="h-6 w-6 text-[#c9a96e] flex-shrink-0" />
+          <p className="text-sm text-[#0a0a0a]">
+            <span className="font-medium">Shipping worldwide.</span> Your exact
+            rate is calculated at checkout based on your address and the weight
+            of your order.
           </p>
         </div>
 
@@ -71,7 +78,7 @@ export default function ShippingPage() {
           <div className="flex items-center gap-3 mb-6">
             <Truck className="h-5 w-5 text-[#c9a96e]" />
             <h2 className="text-xl font-semibold text-[#0a0a0a] tracking-tight">
-              Delivery zones & rates
+              Rates by region
             </h2>
           </div>
 
@@ -109,8 +116,10 @@ export default function ShippingPage() {
             </table>
           </div>
           <p className="text-xs text-neutral-400 mt-3 px-1">
-            All delivery times are estimates and may vary during peak periods or
-            public holidays.
+            Rates shown are starting prices for standard delivery of a parcel up
+            to 1 kg; heavier orders and express options cost more. All delivery
+            times are estimates and may vary during peak periods, public holidays
+            or customs clearance.
           </p>
         </div>
 
@@ -140,16 +149,8 @@ export default function ShippingPage() {
             </div>
             <p className="text-sm text-neutral-600 leading-relaxed">
               Once dispatched, you&apos;ll receive a tracking number via email.
-              You can track your parcel directly on{" "}
-              <a
-                href="https://www.thecourierguy.co.za/track"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#c9a96e] hover:underline"
-              >
-                The Courier Guy website
-              </a>
-              . You can also visit your{" "}
+              Follow the tracking link in that email to see where your parcel
+              is. You can also visit your{" "}
               <a href="/account/orders" className="text-[#c9a96e] hover:underline">
                 order history
               </a>{" "}

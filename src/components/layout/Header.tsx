@@ -6,16 +6,7 @@ import { useState, useEffect } from "react";
 import { ShoppingBag, Menu, X, Search, User, ChevronDown } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { cn } from "@/lib/utils";
-
-const SHOP_CATEGORIES = [
-  { href: "/shop?category=kids-baby",   label: "Kids & Baby" },
-  { href: "/shop?category=women",       label: "Women" },
-  { href: "/shop?category=men",         label: "Men" },
-  { href: "/shop?category=accessories", label: "Accessories" },
-  { href: "/shop?category=gifts",       label: "Gift Sets" },
-  { href: "/shop?sort=newest",          label: "New Arrivals" },
-  { href: "/shop?tag=sale",             label: "Sale" },
-];
+import { SHOP_LINKS as SHOP_CATEGORIES } from "@/lib/nav";
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -71,6 +62,13 @@ export function Header() {
 
             {/* Desktop nav */}
             <nav className="hidden lg:flex items-center gap-8">
+              <Link
+                href="/"
+                className="text-sm font-medium tracking-wide hover:text-neutral-500 transition-colors"
+              >
+                Home
+              </Link>
+
               {/* Shop + dropdown */}
               <div
                 className="relative"
@@ -147,6 +145,13 @@ export function Header() {
         {mobileOpen && (
           <div className="lg:hidden border-t border-neutral-100 bg-white animate-fade-in">
             <nav className="max-w-7xl mx-auto px-4 py-2 divide-y divide-neutral-50">
+              <Link
+                href="/"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center py-3.5 text-sm font-medium"
+              >
+                Home
+              </Link>
               {SHOP_CATEGORIES.map((link) => (
                 <Link
                   key={link.href}
