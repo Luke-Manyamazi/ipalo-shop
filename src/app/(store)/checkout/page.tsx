@@ -26,6 +26,7 @@ export default function CheckoutPage() {
   const [deliveryQuotes, setDeliveryQuotes] = useState<DeliveryQuote[]>([]);
   const [selectedDelivery, setSelectedDelivery] = useState<DeliveryQuote | null>(null);
   const [fetchingQuotes, setFetchingQuotes] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -71,6 +72,7 @@ export default function CheckoutPage() {
   const handleCheckout = async () => {
     if (!selectedDelivery) return;
     setLoading(true);
+    setCheckoutError(null);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -82,6 +84,10 @@ export default function CheckoutPage() {
         }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        setCheckoutError(data.error || "Checkout failed. Please try again.");
+        return;
+      }
       if (data.payfastUrl && data.formData) {
         // Submit PayFast form
         const form_el = document.createElement("form");
@@ -99,6 +105,7 @@ export default function CheckoutPage() {
       }
     } catch (err) {
       console.error(err);
+      setCheckoutError("Checkout failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -291,6 +298,12 @@ export default function CheckoutPage() {
                 >
                   Pay {formatPrice(orderTotal)} securely
                 </Button>
+
+                {checkoutError && (
+                  <p role="alert" className="text-sm text-red-600 text-center mt-3">
+                    {checkoutError}
+                  </p>
+                )}
 
                 <p className="text-xs text-neutral-400 text-center mt-3">
                   You&apos;ll be redirected to PayFast to complete your payment.

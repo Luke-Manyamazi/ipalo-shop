@@ -13,6 +13,14 @@ const adapter = new PrismaPg({
 });
 const db = new PrismaClient({ adapter });
 
+function requireAdminPassword(): string {
+  const pw = process.env.ADMIN_PASSWORD;
+  if (!pw || pw.length < 12) {
+    throw new Error("Set ADMIN_PASSWORD (min 12 chars) in your environment before running this script.");
+  }
+  return pw;
+}
+
 async function main() {
   console.log("🌱 Seeding ipalo database...\n");
 
@@ -188,7 +196,7 @@ async function main() {
   // ─── ADMIN USER ────────────────────────────────────────────────────────────
   console.log("👤 Creating admin user...");
 
-  const hashedPassword = await bcrypt.hash("Ipalo@Admin2024!", 12);
+  const hashedPassword = await bcrypt.hash(requireAdminPassword(), 12);
 
   const admin = await db.user.upsert({
     where: { email: "it@torgaoptical.co.za" },
@@ -401,7 +409,7 @@ async function main() {
   console.log(`   Delivery zones: ${zones.length}`);
   console.log(`   Products:       ${productCount}`);
   console.log(`   Admin user:     ${admin.email}`);
-  console.log(`   Admin password: Ipalo@Admin2024!`);
+  console.log(`   Admin password: (from ADMIN_PASSWORD env var)`);
   console.log("─────────────────────────────────────────");
   console.log("\n🔐 IMPORTANT: Change your admin password after first login!\n");
 }
