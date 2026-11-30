@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingBag, Heart, Share2, Star, Truck, Shield, RefreshCcw } from "lucide-react";
+import { ShoppingBag, Share2, Star, Truck, Shield, RefreshCcw } from "lucide-react";
+import { WishlistButton } from "@/components/products/WishlistButton";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
 import { Button } from "@/components/ui/button";
@@ -246,12 +247,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
           {isOutOfStock ? "Out of Stock" : "Add to Bag"}
         </Button>
 
-        <button
-          className="p-3 border border-[#e5e5e5] rounded-md hover:border-black hover:bg-[#f8f5f0] transition-all"
-          aria-label="Save to wishlist"
-        >
-          <Heart className="h-5 w-5" />
-        </button>
+        <WishlistButton productId={product.id} productName={product.name} variant="detail" />
       </div>
 
       {/* Description */}

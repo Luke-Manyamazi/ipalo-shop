@@ -43,7 +43,7 @@ export function NewsletterSection() {
             <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-black/40" />
             <div className="absolute bottom-6 left-6">
               <Image
-                src="/logo-full.png"
+                src="/logo.svg"
                 alt="ipalo"
                 width={160}
                 height={80}

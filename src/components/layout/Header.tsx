@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
-import { ShoppingBag, Menu, X, Search, User, ChevronDown } from "lucide-react";
+import { ShoppingBag, Menu, X, Search, User, ChevronDown, Heart } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { cn } from "@/lib/utils";
 import { SHOP_LINKS as SHOP_CATEGORIES } from "@/lib/nav";
@@ -25,7 +25,7 @@ export function Header() {
     <>
       {/* Announcement bar */}
       <div className="bg-[#0a0a0a] text-white text-center py-2.5 text-[11px] tracking-[0.15em] font-light">
-        FREE DELIVERY ON ORDERS OVER R800&ensp;·&ensp;USE CODE{" "}
+        FREE SA DELIVERY OVER R800&ensp;·&ensp;SHIPPING WORLDWIDE&ensp;·&ensp;USE CODE{" "}
         <span className="font-semibold text-[#c9a96e]">IPALO10</span> FOR 10% OFF
       </div>
 
@@ -51,7 +51,7 @@ export function Header() {
             {/* Logo — centred on mobile, left-aligned on desktop */}
             <Link href="/" className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 flex-shrink-0">
               <Image
-                src="/logo-ipalo-2.png"
+                src="/logo.svg"
                 alt="ipalo — it's more than a gift"
                 width={320}
                 height={160}
@@ -117,6 +117,14 @@ export function Header() {
               </button>
 
               <Link
+                href="/account/wishlist"
+                className="hidden sm:flex p-2 hover:bg-neutral-50 rounded-lg transition-colors"
+                aria-label="Wishlist"
+              >
+                <Heart className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              </Link>
+
+              <Link
                 href="/account"
                 className="hidden sm:flex p-2 hover:bg-neutral-50 rounded-lg transition-colors"
                 aria-label="Account"
@@ -172,6 +180,9 @@ export function Header() {
               <div className="flex gap-6 py-4">
                 <Link href="/account" onClick={() => setMobileOpen(false)} className="text-sm text-neutral-500">
                   Account
+                </Link>
+                <Link href="/account/wishlist" onClick={() => setMobileOpen(false)} className="text-sm text-neutral-500">
+                  Wishlist
                 </Link>
                 <Link href="/account/orders" onClick={() => setMobileOpen(false)} className="text-sm text-neutral-500">
                   Track Order

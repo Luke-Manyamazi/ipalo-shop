@@ -21,12 +21,20 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  // Abandoned-cart reminders: when the saved cart last changed, how many
+  // reminders have gone out since, and whether the customer opted out.
+  cartUpdatedAt        DateTime?
+  cartRemindersSent    Int       @default(0)
+  cartLastRemindedAt   DateTime?
+  cartRemindersOptOut  Boolean   @default(false)
+
   accounts  Account[]
   sessions  Session[]
   addresses Address[]
   orders    Order[]
   reviews   Review[]
   cart      CartItem[]
+  wishlist  WishlistItem[]
 
   @@map("users")
 }
@@ -115,6 +123,7 @@ model Product {
   orderItems OrderItem[]
   cartItems  CartItem[]
   reviews    Review[]
+  wishlistedBy WishlistItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -156,6 +165,22 @@ model CartItem {
 
   @@unique([userId, productId, variantId])
   @@map("cart_items")
+}
+
+// ─── WISHLIST ────────────────────────────────────────────────────────────────
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("wishlist_items")
 }
 
 // ─── ADDRESSES ───────────────────────────────────────────────────────────────

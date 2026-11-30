@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag, Heart } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
+import { WishlistButton } from "@/components/products/WishlistButton";
 import { formatPrice } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
 import toast from "react-hot-toast";
@@ -113,14 +114,8 @@ export function ProductCard({
             )}
           </div>
 
-          {/* Wishlist — revealed on hover */}
-          <button
-            onClick={(e) => { e.preventDefault(); }}
-            aria-label="Add to wishlist"
-            className="absolute top-2.5 right-2.5 p-2 bg-white rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:scale-110 active:scale-95 transition-transform"
-          >
-            <Heart className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
+          {/* Wishlist */}
+          <WishlistButton productId={id} productName={name} />
 
           {/* Quick add — slides up on hover */}
           {!isOutOfStock && (

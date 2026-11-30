@@ -193,3 +193,19 @@ export async function getCategoryProductCount(categoryId: string) {
     .eq("active", true);
   return count ?? 0;
 }
+
+/** A customer's wishlist, newest first, with the same shape as product listings. */
+export async function getWishlistProducts(userId: string) {
+  const { data, error } = await supabase
+    .from("wishlist_items")
+    .select(`createdAt, product:products(${PRODUCT_SELECT})`)
+    .eq("userId", userId)
+    .order("createdAt", { ascending: false });
+  if (error) {
+    console.error("getWishlistProducts error:", error.message);
+    return [];
+  }
+  return ((data ?? []) as unknown as { product: DbProduct | null }[])
+    .map((r) => r.product)
+    .filter((p): p is DbProduct => Boolean(p?.active));
+}

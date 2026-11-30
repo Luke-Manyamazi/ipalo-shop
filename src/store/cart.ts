@@ -24,6 +24,8 @@ interface CartStore {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
+  /** Restore a saved cart (e.g. after signing in on another device) without opening the drawer. */
+  restoreItems: (items: Omit<CartItem, "id">[]) => void;
   openCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
@@ -78,6 +80,11 @@ export const useCartStore = create<CartStore>()(
       },
 
       clearCart: () => set({ items: [] }),
+
+      restoreItems: (items) =>
+        set({
+          items: items.map((i) => ({ ...i, id: `${i.productId}-${i.variantId || "default"}` })),
+        }),
 
       openCart: () => set({ isOpen: true }),
       closeCart: () => set({ isOpen: false }),

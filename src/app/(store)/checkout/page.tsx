@@ -158,7 +158,7 @@ export default function CheckoutPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
         {/* Header */}
         <div className="mb-8 flex items-center gap-4">
-          <Image src="/logo-full.png" alt="ipalo" width={160} height={80} className="h-12 w-auto object-contain" />
+          <Image src="/logo.svg" alt="ipalo" width={160} height={80} className="h-12 w-auto object-contain" />
           <div className="h-6 w-px bg-[#e5e5e5]" />
           <h1 className="text-lg font-light tracking-wide">Checkout</h1>
         </div>

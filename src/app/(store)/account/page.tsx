@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
   Package,
+  Heart,
   User,
   MapPin,
   ChevronRight,
@@ -17,6 +18,12 @@ const navItems = [
     icon: Package,
     label: "Order history",
     description: "View and track your past orders",
+  },
+  {
+    href: "/account/wishlist",
+    icon: Heart,
+    label: "Wishlist",
+    description: "Pieces you've saved for later",
   },
   {
     href: "/account/profile",

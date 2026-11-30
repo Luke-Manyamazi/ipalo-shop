@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Package,
   ShoppingCart,
+  ShoppingBag,
   Users,
   Settings,
   Tag,
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+  { href: "/admin/carts", label: "Carts", icon: ShoppingBag },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/categories", label: "Categories", icon: Tag },
   { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
@@ -43,7 +45,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       <div className="p-5 border-b border-white/10">
         <Link href="/" className="flex items-center gap-3">
           <Image
-            src="/logo-full.png"
+            src="/logo.svg"
             alt="ipalo"
             width={160}
             height={80}

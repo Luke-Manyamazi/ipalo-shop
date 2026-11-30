@@ -17,7 +17,7 @@ export default function RootNotFound() {
 
       <div className="relative max-w-xl">
         <Link href="/" className="inline-block mb-10">
-          <Image src="/logo-full.png" alt="ipalo" width={200} height={100} className="h-16 w-auto object-contain" />
+          <Image src="/logo.svg" alt="ipalo" width={200} height={100} className="h-16 w-auto object-contain" />
         </Link>
         <h1 className="text-4xl sm:text-5xl font-light tracking-tight leading-tight">
           This gift seems to have{" "}

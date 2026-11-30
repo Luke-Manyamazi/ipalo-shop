@@ -165,7 +165,7 @@ export function CartDrawer() {
             </div>
 
             <p className="text-center text-[11px] text-neutral-400">
-              Free delivery on orders over R800
+              Free delivery in South Africa on orders over R800
             </p>
           </div>
         )}

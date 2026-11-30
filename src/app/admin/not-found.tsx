@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Package,
   ShoppingCart,
+  ShoppingBag,
   Users,
   Tag,
   TrendingUp,
@@ -13,6 +14,7 @@ import {
 const DESTINATIONS = [
   { href: "/admin/orders", label: "Orders", desc: "Process & track orders", icon: ShoppingCart },
   { href: "/admin/products", label: "Products", desc: "Manage inventory", icon: Package },
+  { href: "/admin/carts", label: "Carts", desc: "Open & abandoned carts", icon: ShoppingBag },
   { href: "/admin/customers", label: "Customers", desc: "Who's buying", icon: Users },
   { href: "/admin/categories", label: "Categories", desc: "Organise the catalogue", icon: Tag },
   { href: "/admin/analytics", label: "Analytics", desc: "Revenue & top sellers", icon: TrendingUp },

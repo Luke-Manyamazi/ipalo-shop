@@ -41,7 +41,7 @@ export default function RegisterPage() {
         <div className="flex justify-center mb-8">
           <Link href="/">
             <Image
-              src="/logo-full.png"
+              src="/logo.svg"
               alt="ipalo"
               width={200}
               height={100}

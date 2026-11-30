@@ -43,7 +43,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Image
-              src="/logo-ipalo-2.png"
+              src="/logo.svg"
               alt="ipalo"
               width={240}
               height={120}

@@ -48,7 +48,7 @@ function LoginForm() {
         <div className="flex justify-center mb-8">
           <Link href="/">
             <Image
-              src="/logo-ipalo-2.png"
+              src="/logo.svg"
               alt="ipalo"
               width={200}
               height={100}

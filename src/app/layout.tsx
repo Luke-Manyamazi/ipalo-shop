@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: "ipalo™",
     title: "ipalo™ — it's more than a gift",
     description: "Premium lifestyle clothing & accessories. Shop our curated collection.",
-    images: [{ url: "/logo-full.png", width: 1200, height: 630, alt: "ipalo™" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "ipalo™" }],
   },
   twitter: {
     card: "summary_large_image",
